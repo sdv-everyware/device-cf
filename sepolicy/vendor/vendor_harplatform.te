@@ -28,3 +28,7 @@ allow vendor_harplatform tmpfs:file { read write map };
 
 # harry's looper tells the device's Power HAL of touches and of the time its frames take
 hal_client_domain(vendor_harplatform, hal_power)
+
+# the performance overlay in the panel shows the device's CPU time and its free memory
+allow vendor_harplatform proc_stat:file r_file_perms;
+allow vendor_harplatform proc_meminfo:file r_file_perms;
