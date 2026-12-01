@@ -71,3 +71,6 @@ dontaudit everyware_camera system_file:file getattr;
 dontaudit everyware_camera traced_producer_socket:sock_file write;
 dontaudit everyware_camera traced:unix_stream_socket connectto;
 dontaudit everyware_camera gpu_service:service_manager find;
+
+# harry's looper tells the device's Power HAL of touches and of the time its frames take
+hal_client_domain(everyware_camera, hal_power)

@@ -35,7 +35,8 @@ import /product/etc/init/chronyd.rc
 import /vendor/etc/init/android.sdv.hardware.security.keymint-service.nonsecure.rc
 
 import /vendor/etc/init/init.everyware_cf.rc
-# the panel's other processes, one service each, started when the panel runs: the camera
+# the services that come with the platform and the panel, one file each: the Power HAL
+# (everyware/power), and the panel's other processes, started when the panel runs: the camera
 # (camera-app's product/camera.mk) and, in images with EVERYWARE_GAME=true, the game (doom-app's
 # product/doom.mk). A directory: init reads every file in it.
 import /vendor/etc/init/everyware

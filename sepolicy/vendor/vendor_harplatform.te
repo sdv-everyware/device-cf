@@ -25,3 +25,6 @@ allow vendor_harplatform everyware_game_fifo:fifo_file { open write getattr };
 
 # the game's wl_shm pool (a memfd, labelled tmpfs on this kernel), mapped to draw its zone
 allow vendor_harplatform tmpfs:file { read write map };
+
+# harry's looper tells the device's Power HAL of touches and of the time its frames take
+hal_client_domain(vendor_harplatform, hal_power)
