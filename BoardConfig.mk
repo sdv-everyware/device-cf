@@ -38,5 +38,8 @@ BOARD_VENDOR_RAMDISK_KERNEL_MODULES += \
 # HAR's domain vendor_harplatform for the panel's UI process (vendor file types: the vendor
 # policy, as on the RB3). Before the product's own folder: that one adds to vendor_harplatform.
 BOARD_VENDOR_SEPOLICY_DIRS += packages/services/display_safety/service/product/sepolicy
+# The platform's Power HAL (everyware.mk): the label of the service and the rights of its domain.
+# Its clients are named in the product's own folder (hal_client_domain in vendor_harplatform.te).
+BOARD_VENDOR_SEPOLICY_DIRS += vendor/sdv-everyware/everyware/power/sepolicy
 
 BOARD_VENDOR_SEPOLICY_DIRS += device/cf-everyware/sdv_media_everyware_cf/sepolicy/vendor

@@ -62,7 +62,7 @@ without a board, for development and for continuous builds.
 | Cuttlefish board, boot HAL, serial log, trust store image | `device/google/sdv/sdv_media_cf/BoardConfig.mk`, `sdv_cf/sdv_cf.mk`, `vvmtruststore_preprovisioned/` |
 | Graphics | `device/google/sdv/sdv_media_base` |
 | `wlan0` | `device/google/cuttlefish/guest/commands/setup_wifi` and the virtual-device modules `cfg80211`, `virt_wifi` (with GKI's `rfkill`) |
-| House's bundles, dnsproxyd, chrony | `vendor/sdv-everyware`, inherited as on the RB3 |
+| House's bundles, the Power HAL, dnsproxyd, chrony | `vendor/sdv-everyware`, inherited as on the RB3 |
 | The panel and its child processes | `com.everyware.smarthome` from `smarthome-app`, `camera-app` (`product/camera.mk`), optional `doom-app` (`product/doom.mk`) |
 | Copied and adapted from `device/rb3/sdv_media_db845c` | `sepolicy/system_ext/*` (same), `sepolicy/vendor/*.te` and `property_contexts` (without KeyMint and dragonboard-specific types), `vintf/`, `ethernet/`, `net/net_bringup.sh` (with `setup_wifi`, `wlan_static` and the default config, without the modem), the root init (Cuttlefish's imports) |
 | New | `BoardConfig.mk`, `android-info.txt`, `init.everyware_cf.rc`, `net/wlan_static.cpp`, `tools/` |
