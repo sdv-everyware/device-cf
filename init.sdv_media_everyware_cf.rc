@@ -12,23 +12,20 @@
 
 # The root init (androidboot.init_rc): init reads this file and nothing else, so every rc the
 # device needs is imported here by name. The RB3's list (device/rb3/sdv_media_db845c) with
-# Google's Cuttlefish files in place of the board's (device/google/sdv/sdv_core_cf,
-# sdv_media_cf); not Google's Ethernet mesh, the someip and OEM update samples, MACsec.
+# Google's Cuttlefish files in place of the board's (device/google/sdv/aosp_cf_x86_64_sdv_core,
+# aosp_cf_x86_64_sdv_media); not Google's Ethernet mesh, the someip and OEM update samples,
+# MACsec.
 
 import /system/etc/init/init.sdv_core_base.rc
 # DICE from a test file; after the core base, whose service it overrides
-import /system_ext/etc/init/init_open_dice_from_file_service.rc
-# the trust store of instance1 from its preprovisioned image (the launch configuration)
-import /system_ext/etc/init/vvmtruststore.rc
+import /system/etc/init/test_only_init_open_dice_from_file_service.rc
+# the trust store of instance1 from its preprovisioned image (the launch configuration); the core
+# base imports the mount of the partition itself
 import /product/etc/init/vvmtruststore.preprovisioned.rc
 # EGL and Vulkan of Cuttlefish without SurfaceFlinger: ANGLE on gfxstream, minigbm
 import /system/etc/init/init.sdv_media_base.rc
 # the kernel log and logcat on the virtual serial console (sdv_cf)
 import /vendor/etc/init/seriallogging.rc
-# adb remount on a userdebug build: remount waits for gsid, and the scratch files are cleaned
-# after a boot
-import /system/etc/init/gsid.rc
-import /system/etc/init/clean_scratch_files.rc
 import /product/etc/init/dnsproxyd.rc
 import /product/etc/init/chronyd.rc
 

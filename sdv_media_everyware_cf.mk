@@ -13,8 +13,8 @@
 # sdv_media_everyware_cf: SDV EveryWare on Cuttlefish. The product of the RB3
 # (device/rb3/sdv_media_db845c): SDV core without the Java framework, the house's service
 # bundles, the panel from its vendor APEX, Wi-Fi with DHCP, names and time. The board is Google's
-# SDV Media on Cuttlefish (sdv_media_base, sdv_cf, the board config of sdv_media_cf), without
-# Google's samples. PLAN.md has the decisions, README.md what differs from the RB3.
+# SDV Media on Cuttlefish (sdv_media_base, sdv_cf, the board config of aosp_cf_x86_64_sdv_media),
+# without Google's samples. PLAN.md has the decisions, README.md what differs from the RB3.
 
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, device/google/cuttlefish/vsoc_x86_64/bootloader.mk)
@@ -26,7 +26,7 @@ $(call soong_config_append,cvd,launch_configs,cvd_config_sdv_media.json)
 $(call soong_config_append,cvd,launch_configs,cvd_config_sdv_media_instance1.json)
 TARGET_BOARD_INFO_FILE := device/cf-everyware/sdv_media_everyware_cf/android-info.txt
 
-# as sdv_core_cf.mk and the RB3; the core base errors without them
+# as aosp_cf_x86_64_sdv_core.mk and the RB3; the core base errors without them
 SDV_VM_LEVEL_PERMISSIONS_MODULE := com.oem.sdv.authz.allow_all.core
 SDV_SOMEIP_BROKER_CONFIG := broker_config.json
 PRODUCT_SYSTEM_PROPERTIES += ro.sdv.someip.broker_config=/system/etc/someip/broker_config.json
@@ -45,17 +45,17 @@ include device/google/sdv/sdv_cf/sdv_cf.mk
 # SDV Media on Cuttlefish: ANGLE on gfxstream Vulkan, minigbm, the media profile
 $(call inherit-product, device/google/sdv/sdv_media_base/sdv_media_base.mk)
 
-# the partitions and their fstab, as sdv_core_cf.mk (fstab.<androidboot.hardware>)
+# the partitions and their fstab, as aosp_cf_x86_64_sdv_core.mk (fstab.<androidboot.hardware>)
 PRODUCT_COPY_FILES += \
-    device/google/sdv/sdv_core_cf/fstab.sdv:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.sdv \
-    device/google/sdv/sdv_core_cf/fstab.sdv:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.sdv
+    device/google/sdv/aosp_cf_x86_64_sdv_core/fstab.sdv:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.sdv \
+    device/google/sdv/aosp_cf_x86_64_sdv_core/fstab.sdv:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.sdv
 
 # The screen link between the panel (vendor) and the dashboard bundle (product): VINTF checks a
 # vendor HAL against a framework matrix, and its client lives on /product.
 DEVICE_PRODUCT_COMPATIBILITY_MATRIX_FILE += device/cf-everyware/sdv_media_everyware_cf/vintf/product_compatibility_matrix.xml
 
 PRODUCT_COPY_FILES += \
-    device/google/sdv/sdv_core_arm64/sdv_product_native_services_names:$(TARGET_COPY_OUT_PRODUCT)/etc/sdv_native_services_names
+    device/google/sdv/aosp_cf_arm64_sdv_core/sdv_product_native_services_names:$(TARGET_COPY_OUT_PRODUCT)/etc/sdv_native_services_names
 
 # adb over vsock only, as Cuttlefish's own devices (device/google/cuttlefish/shared/device.mk):
 # the host reaches it through its vsock proxy. Without the property adbd, which finds no USB
@@ -154,10 +154,10 @@ PRODUCT_PACKAGES += com.android.sdv.sample.user_preferences
 
 # the panel: a vendor APEX with its harry app, started by its own init script (smarthome-app's
 # apex/). The app keeps HAR's domain vendor_harplatform (BoardConfig.mk), and the bundles bind
-# TCP sockets (the dashboard's gRPC): HAR's own policy, as harry_apex/product.mk wires it
+# TCP sockets (the dashboard's gRPC): HAR's own policy, as Google's sample_harry.mk wires it
 PRODUCT_PACKAGES += com.everyware.smarthome
-SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += packages/services/display_safety/service/product/har_sdv_service_bundle_apex/lifecycle/sepolicy/public
-SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += packages/services/display_safety/service/product/har_sdv_service_bundle_apex/lifecycle/sepolicy
+SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += device/google/sdv/sdv_media_base/har/sepolicy/system_ext/public
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/google/sdv/sdv_media_base/har/sepolicy/system_ext/private
 
 # the panel's camera (packages/services/display_safety/utils/camera-app): camera_app and its
 # service, started when the panel runs (init.sdv_media_everyware_cf.rc imports
@@ -172,10 +172,3 @@ $(call inherit-product-if-exists, packages/services/display_safety/utils/camera-
 # the panel shows its game button. A checkout without the doom-app repository has no game,
 # whatever the flag says.
 $(call inherit-product-if-exists, packages/services/display_safety/utils/doom-app/product/doom.mk)
-
-# adb remount on a userdebug build, as on the RB3: the core base of this tree does not ship the
-# tools of the overlay on /data yet
-PRODUCT_PACKAGES_DEBUG += \
-    remount \
-    overlay_remounter \
-    gsid

@@ -24,7 +24,7 @@ and for continuous builds. PLAN.md has the decisions and the alternatives.
 | Piece | From | How |
 |---|---|---|
 | SDV core: init, apexd, servicemanager, keystore2, vold, the SDV services and agents | `device/google/sdv/sdv_core_base/sdv_core_base.mk` | included, as on the RB3 |
-| The virtual board: x86_64, kernel 6.6 and its virtual-device modules, erofs in super, AVB with the test keys, boot HAL, serial log | `device/google/sdv/sdv_media_cf/BoardConfig.mk`, `sdv_cf/sdv_cf.mk`, `sdv_core_cf/fstab.sdv` | `BoardConfig.mk` includes Google's board config, as `sdv_har_cf` does; not `sdv_media_cf.mk`, which brings all of Google's samples |
+| The virtual board: x86_64, kernel 6.6 and its virtual-device modules, erofs in super, AVB with the test keys, boot HAL, serial log | `device/google/sdv/aosp_cf_x86_64_sdv_media/BoardConfig.mk`, `sdv_cf/sdv_cf.mk`, `aosp_cf_x86_64_sdv_core/fstab.sdv` | `BoardConfig.mk` includes Google's board config; not `aosp_cf_x86_64_sdv_media.mk`, which brings all of Google's samples |
 | Graphics: ANGLE on gfxstream Vulkan, minigbm, no SurfaceFlinger | `device/google/sdv/sdv_media_base` | inherited; the panel drives the virtio-gpu display itself through `libgbm` |
 | How the VM runs: one 1920x1080 display, GPU mode, memory, identity | Google's launch configuration `sdv_media_instance1` | named in `android-info.txt`, used by `cvd` |
 | Device identity and service discovery for one device | Google's test DICE file, `vvmconfig.example`, the preprovisioned trust store image of instance1 | the mesh stays on the device: the agents' namespaces have loopback only (`ethernet/`), RPC on `lo` |
