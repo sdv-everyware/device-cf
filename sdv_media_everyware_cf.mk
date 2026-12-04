@@ -50,10 +50,6 @@ PRODUCT_COPY_FILES += \
     device/google/sdv/aosp_cf_x86_64_sdv_core/fstab.sdv:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.sdv \
     device/google/sdv/aosp_cf_x86_64_sdv_core/fstab.sdv:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.sdv
 
-# The screen link between the panel (vendor) and the dashboard bundle (product): VINTF checks a
-# vendor HAL against a framework matrix, and its client lives on /product.
-DEVICE_PRODUCT_COMPATIBILITY_MATRIX_FILE += device/cf-everyware/sdv_media_everyware_cf/vintf/product_compatibility_matrix.xml
-
 PRODUCT_COPY_FILES += \
     device/google/sdv/aosp_cf_arm64_sdv_core/sdv_product_native_services_names:$(TARGET_COPY_OUT_PRODUCT)/etc/sdv_native_services_names
 
@@ -139,7 +135,7 @@ endif
 # virtio-gpu has no plane a zone can go under (no zpos): the panel's init script passes
 # --zone-plane for every board, this turns it off, and the dashboard draws the zones, only on a
 # client's new frame (smarthome-app README, Options)
-PRODUCT_VENDOR_PROPERTIES += ro.vendor.everyware.zone_plane=false
+PRODUCT_PRODUCT_PROPERTIES += ro.everyware.zone_plane=false
 
 # the domains of the bundles that do more than the default one: the Wi-Fi bundle talks to the
 # supplicant's control socket, the Matter bundle has UDP and multicast, the System bundle sets
@@ -152,16 +148,21 @@ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/cf-everyware/sdv_media_everyware_cf/s
 # APEX; with it come three car samples (HVAC, seats, an HMI) that start only in a test group.
 PRODUCT_PACKAGES += com.android.sdv.sample.user_preferences
 
-# the panel: a vendor APEX with its harry app, started by its own init script (smarthome-app's
-# apex/). The app keeps HAR's domain vendor_harplatform (BoardConfig.mk), and the bundles bind
-# TCP sockets (the dashboard's gRPC): HAR's own policy, as Google's sample_harry.mk wires it
+# the panel: a product APEX with its harry app, started by its own init script (smarthome-app's
+# apex/), beside HAR's renderer as Google's sample does it. The app runs in HAR's domain
+# harplatform (Google's product policy, as sample_harry.mk wires it, without Google's harry
+# APEX); sepolicy/product adds the panel's data directory, its camera and game, the Power HAL and
+# the panel's switches. The bundles bind TCP sockets (the dashboard's gRPC): HAR's own policy.
 PRODUCT_PACKAGES += com.everyware.smarthome
+PRODUCT_PRIVATE_SEPOLICY_DIRS += \
+    device/google/sdv/sdv_media_base/har_sample/sepolicy/product \
+    device/cf-everyware/sdv_media_everyware_cf/sepolicy/product
 SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += device/google/sdv/sdv_media_base/har/sepolicy/system_ext/public
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/google/sdv/sdv_media_base/har/sepolicy/system_ext/private
 
 # the panel's camera (packages/services/display_safety/utils/camera-app): camera_app and its
 # service, started when the panel runs (init.sdv_media_everyware_cf.rc imports
-# /vendor/etc/init/everyware), in its domain everyware_camera (sepolicy/vendor). The emulator has
+# /product/etc/init/everyware), in its domain everyware_camera (sepolicy/product). The emulator has
 # no camera, so the tile shows the app's clip. A checkout without the camera-app repository has
 # no camera.
 $(call inherit-product-if-exists, packages/services/display_safety/utils/camera-app/product/camera.mk)
