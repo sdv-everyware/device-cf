@@ -14,24 +14,23 @@
 # camera tile and full view. The emulator has no camera: the app shows its clip (camera-app
 # README, "The clip"); a USB camera passed into the VM would be shown instead. A harry zone
 # client started by init after the panel
-# (/vendor/etc/init/everyware/everyware_camera.rc): the camera, the GPU's render node, the panel's
+# (/product/etc/init/everyware/everyware_camera.rc): the camera, the GPU's render node, the panel's
 # Wayland socket and its own control socket in the panel's runtime directory; no network.
-type everyware_camera, domain;
-type everyware_camera_exec, exec_type, vendor_file_type, file_type;
-# the control socket the panel connects to (har-camera in /data/vendor/everyware/run)
-type everyware_camera_socket, file_type, data_file_type;
+type everyware_camera, domain, coredomain;
+type everyware_camera_exec, exec_type, system_file_type, file_type;
+# the control socket the panel connects to (har-camera in /data/everyware/run)
+type everyware_camera_socket, file_type, data_file_type, core_data_file_type;
 init_daemon_domain(everyware_camera)
 
-# the webcam: V4L2 on /dev/video*, found in sysfs by its driver
-# (/sys/class/video4linux/*/device/driver)
+# the webcam: V4L2 on /dev/video*, found in sysfs by its driver: the directory's entries and
+# the link /sys/class/video4linux/*/device/driver, no sysfs file (which a platform domain may not
+# read)
 allow everyware_camera video_device:chr_file rw_file_perms;
 allow everyware_camera sysfs:dir r_dir_perms;
 allow everyware_camera sysfs:lnk_file r_file_perms;
-allow everyware_camera sysfs:file r_file_perms;
 
-# its design and its clip (/vendor/etc/camera-app)
-allow everyware_camera vendor_configs_file:dir r_dir_perms;
-allow everyware_camera vendor_configs_file:file r_file_perms;
+# its design and its clip (/product/etc/camera-app)
+r_dir_file(everyware_camera, system_file)
 
 # harry draws the zones on the GPU's render node (/dev/dri is gpu_device on Cuttlefish) and
 # shares the buffers with the panel
@@ -42,11 +41,11 @@ get_prop(everyware_camera, graphics_config_writable_prop)
 
 # the panel's runtime directory: its Wayland socket (made by the panel, the directory's label),
 # and the control socket made there
-allow everyware_camera vendor_data_file:dir rw_dir_perms;
-allow everyware_camera vendor_data_file:sock_file { write getattr };
-allow everyware_camera vendor_harplatform:unix_stream_socket connectto;
-allow everyware_camera vendor_harplatform:fd use;
-type_transition everyware_camera vendor_data_file:sock_file everyware_camera_socket "har-camera";
+allow everyware_camera everyware_data_file:dir rw_dir_perms;
+allow everyware_camera everyware_data_file:sock_file { write getattr };
+allow everyware_camera harplatform:unix_stream_socket connectto;
+allow everyware_camera harplatform:fd use;
+type_transition everyware_camera everyware_data_file:sock_file everyware_camera_socket "har-camera";
 allow everyware_camera everyware_camera_socket:sock_file { create unlink setattr getattr write };
 allow everyware_camera self:unix_stream_socket { create_stream_socket_perms listen accept };
 
@@ -60,12 +59,13 @@ r_dir_file(everyware_camera, sysfs_gpu)
 binder_use(everyware_camera)
 hal_client_domain(everyware_camera, hal_graphics_allocator)
 allow everyware_camera hal_graphics_mapper_service:service_manager find;
+# the GPU's driver, loaded into the process from the vendor partition (as harplatform.te of HAR)
+allow everyware_camera same_process_hal_file:file { execute getattr map open read };
 # uclamp.min above the default needs CAP_SYS_NICE
 allow everyware_camera self:capability sys_nice;
 # read at start by bionic and the tracing libraries, not needed by the camera
 dontaudit everyware_camera default_prop:file r_file_perms;
 dontaudit everyware_camera zygote_config_prop:file r_file_perms;
-dontaudit everyware_camera system_file:file getattr;
 # asked for at start by the tracing library (perfetto's daemon) and the graphics stack (the GPU
 # statistics service), not needed by the camera
 dontaudit everyware_camera traced_producer_socket:sock_file write;

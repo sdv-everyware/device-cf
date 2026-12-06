@@ -10,9 +10,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# The board is Google's SDV Media on Cuttlefish, as device/google/sdv_display_safety/sdv_har_cf
-# takes it for HAR: x86_64, the 6.6 kernel and its virtual-device modules, virtio-gpu, the
-# partitions, AVB with the test keys. Set before the include: Google's files take the first value.
+# The board is Google's SDV Media on Cuttlefish (device/google/sdv/aosp_cf_x86_64_sdv_media):
+# x86_64, the 6.6 kernel and its virtual-device modules, virtio-gpu, the partitions, AVB with the
+# test keys. Set before the include: Google's files take the first value.
 
 # the root init: init reads this file and its imports only
 LOCAL_ANDROIDBOOT_INIT_RC := /system/etc/init/hw/init.sdv_media_everyware_cf.rc
@@ -21,10 +21,11 @@ LOCAL_ANDROIDBOOT_INIT_RC := /system/etc/init/hw/init.sdv_media_everyware_cf.rc
 # instance on the host's bridge.
 SDV_RPC_INTERFACE := lo
 
-include device/google/sdv/sdv_media_cf/BoardConfig.mk
+include device/google/sdv/aosp_cf_x86_64_sdv_media/BoardConfig.mk
 
 # The browser (experimental, EVERYWARE_EXPERIMENTAL_BROWSER) runs from a Debian root in /data,
-# about 1.5 GB with Cog (everyware's scripts/browser-root.sh); SDV media gives /data 512 MiB.
+# about 1.5 GB with Cog (everyware's scripts/browser-root.sh); the SDV core base gives /data
+# 950 MiB.
 ifeq ($(EVERYWARE_EXPERIMENTAL_BROWSER),true)
 BOARD_USERDATAIMAGE_PARTITION_SIZE := 4294967296 # 4 GiB
 endif
@@ -35,11 +36,8 @@ BOARD_VENDOR_RAMDISK_KERNEL_MODULES += \
     $(KERNEL_MODULES_PATH)/cfg80211.ko \
     $(KERNEL_MODULES_PATH)/virt_wifi.ko
 
-# HAR's domain vendor_harplatform for the panel's UI process (vendor file types: the vendor
-# policy, as on the RB3). Before the product's own folder: that one adds to vendor_harplatform.
-BOARD_VENDOR_SEPOLICY_DIRS += packages/services/display_safety/service/product/sepolicy
 # The platform's Power HAL (everyware.mk): the label of the service and the rights of its domain.
-# Its clients are named in the product's own folder (hal_client_domain in vendor_harplatform.te).
+# Its clients are named in the product's own policy (hal_client_domain in sepolicy/product).
 BOARD_VENDOR_SEPOLICY_DIRS += vendor/sdv-everyware/everyware/power/sepolicy
 
 BOARD_VENDOR_SEPOLICY_DIRS += device/cf-everyware/sdv_media_everyware_cf/sepolicy/vendor
