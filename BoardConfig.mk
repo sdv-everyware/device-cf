@@ -18,8 +18,13 @@
 LOCAL_ANDROIDBOOT_INIT_RC := /system/etc/init/hw/init.sdv_media_everyware_cf.rc
 # the SDV RPC servers bind to this interface's address: loopback keeps them on the device, as
 # on the RB3. Google's targets use a VLAN on the Ethernet tap, which reaches every Cuttlefish
-# instance on the host's bridge.
+# instance on the host's bridge: EVERYWARE_SDV_MESH=true builds the device that way, for a
+# second VM that calls this one's services (sdv_media_everyware_cf.mk has the rest).
+ifeq ($(EVERYWARE_SDV_MESH),true)
+SDV_RPC_INTERFACE := sdv_rpc
+else
 SDV_RPC_INTERFACE := lo
+endif
 
 include device/google/sdv/aosp_cf_x86_64_sdv_media/BoardConfig.mk
 

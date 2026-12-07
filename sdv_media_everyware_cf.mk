@@ -108,6 +108,18 @@ PRODUCT_PACKAGES += vvmconfig.example
 PRODUCT_COPY_FILES += \
     device/cf-everyware/sdv_media_everyware_cf/ethernet/ethernet_sd_mesh_local.sh:$(TARGET_COPY_OUT_PRODUCT)/bin/ethernet/ethernet_sd_mesh_local.sh
 
+# EVERYWARE_SDV_MESH=true: the device in Google's development mesh instead, so that another
+# Cuttlefish instance finds and calls its services. Google's scripts make the three VLANs on the
+# Ethernet tap (service discovery, data tunnel, RPC) in the agents' namespaces, with the
+# addresses of androidboot.virt.address; its init file for them (installed by sdv_cf.mk where
+# the root init does not read it) goes where the root init does. BoardConfig.mk names the RPC
+# interface; the root init leaves the loopback namespaces out by that name.
+ifeq ($(EVERYWARE_SDV_MESH),true)
+include device/google/sdv/sdv_base/sdv_sample_ethernet_setup.mk
+PRODUCT_COPY_FILES += \
+    device/google/sdv/sdv_cf/ethernet/ethernet.sdv_cf.rc:$(TARGET_COPY_OUT_PRODUCT)/etc/init/everyware/ethernet.sdv_cf.rc
+endif
+
 include device/google/sdv/sdv_media_base/sdv_samples_media.mk
 
 # name resolution without netd

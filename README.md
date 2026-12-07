@@ -27,7 +27,7 @@ and for continuous builds. PLAN.md has the decisions and the alternatives.
 | The virtual board: x86_64, kernel 6.6 and its virtual-device modules, erofs in super, AVB with the test keys, boot HAL, serial log | `device/google/sdv/aosp_cf_x86_64_sdv_media/BoardConfig.mk`, `sdv_cf/sdv_cf.mk`, `aosp_cf_x86_64_sdv_core/fstab.sdv` | `BoardConfig.mk` includes Google's board config; not `aosp_cf_x86_64_sdv_media.mk`, which brings all of Google's samples |
 | Graphics: ANGLE on gfxstream Vulkan, minigbm, no SurfaceFlinger | `device/google/sdv/sdv_media_base` | inherited; the panel drives the virtio-gpu display itself through `libgbm` |
 | How the VM runs: one 1920x1080 display, GPU mode, memory, identity | Google's launch configuration `sdv_media_instance1` | named in `android-info.txt`, used by `cvd` |
-| Device identity and service discovery for one device | Google's test DICE file, `vvmconfig.example`, the preprovisioned trust store image of instance1 | the mesh stays on the device: the agents' namespaces have loopback only (`ethernet/`), RPC on `lo` |
+| Device identity and service discovery for one device | Google's test DICE file, `vvmconfig.example`, the preprovisioned trust store image of instance1 | the mesh stays on the device: the agents' namespaces have loopback only (`ethernet/`), RPC on `lo`; `EVERYWARE_SDV_MESH=true` joins Google's mesh instead (see Network) |
 | Network: Wi-Fi, DHCP, names | `virt_wifi` on Cuttlefish's Wi-Fi tap (Google's `setup_wifi`), `wpa_supplicant`, AOSP's `dhcpclient`, `vendor/sdv-everyware/dnsproxyd` | `net/net_bringup.sh` |
 | Time | `vendor/sdv-everyware/third_party/chrony` | started at boot |
 | CPU speed for the apps: the platform's Power HAL | `vendor/sdv-everyware/everyware/power` | from `everyware.mk`; its policy from `everyware/power/sepolicy` (`BoardConfig.mk`), its clients in `sepolicy/vendor` |
@@ -140,6 +140,29 @@ its scan and can join it again.
 
 The SDV agents do not use the Ethernet tap (`eth1`, Google's mesh): discovery and RPC stay on
 the device, as on the RB3.
+
+A build with `EVERYWARE_SDV_MESH=true` puts the device in Google's development mesh instead, so
+that a second Cuttlefish VM on the host finds and calls its services:
+
+```
+ default                               EVERYWARE_SDV_MESH=true
++---------------+  +--------+      +----------------+        +--------+
+| this device   |  | 2nd VM |      | this device    |  eth1  | 2nd VM |
+| agents on lo  |  | client |      | agents on the  |<-------| client |
+| RPC on lo     |  |        |      | three VLANs    |        |        |
++---------------+  +--------+      +----------------+        +--------+
+```
+
+- Google's sample scripts make the three VLANs on `eth1` (service discovery, data tunnel, RPC)
+  in the agents' namespaces, with the addresses of `androidboot.virt.address`; RPC is served on
+  `sdv_rpc`.
+- The product's init brings `eth1` up before that setup. Google's first script adds a route on
+  the interface before it brings the link up; with the link down it stops there, and loopback
+  in the RPC namespace stays down (no call between two programs of the device).
+- The other VM has to boot in the same mode, as another instance of Google's development mesh
+  (locked): a locked and an unlocked VM do not connect.
+- Every service of the device can then be called from the mesh's other VMs, under the same TLS
+  and authorization files as on Google's reference.
 
 ## What differs from the RB3
 
